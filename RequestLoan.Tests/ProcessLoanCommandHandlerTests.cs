@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Moq;
 using PruebaTecnica.Application.Commands;
 using PruebaTecnica.Application.Handlers;
 using PruebaTecnica.Domain;
@@ -29,6 +31,8 @@ namespace PruebaTecnica.Tests
         {
             // Arrange
             var dbContext = GetDatabaseContext();
+            var mockMemoryCache = new Mock<IMemoryCache>();
+            var mockCacheEntry = new Mock<ICacheEntry>();
 
             // Populate Dummy User
             var user = Domain.Factories.UserFactory.CreateUser("Test User", "pwd123", "User");
@@ -40,7 +44,11 @@ namespace PruebaTecnica.Tests
             dbContext.LoanRequests.Add(loan);
             await dbContext.SaveChangesAsync();
 
-            var handler = new ProcessLoanCommandHandler(dbContext);
+            mockMemoryCache
+            .Setup(m => m.CreateEntry(It.IsAny<object>()))
+            .Returns(mockCacheEntry.Object);
+
+            var handler = new ProcessLoanCommandHandler(dbContext, mockMemoryCache.Object);
             var command = new ProcessLoanCommand { LoanId = loan.Id, Approve = true };
 
             // Act
@@ -59,6 +67,8 @@ namespace PruebaTecnica.Tests
         {
             // Arrange
             var dbContext = GetDatabaseContext();
+            var mockMemoryCache = new Mock<IMemoryCache>();
+            var mockCacheEntry = new Mock<ICacheEntry>();
 
             // Populate Dummy User
             var user = Domain.Factories.UserFactory.CreateUser("Test User 2", "pwd123", "User");
@@ -70,7 +80,11 @@ namespace PruebaTecnica.Tests
             dbContext.LoanRequests.Add(loan);
             await dbContext.SaveChangesAsync();
 
-            var handler = new ProcessLoanCommandHandler(dbContext);
+            mockMemoryCache
+            .Setup(m => m.CreateEntry(It.IsAny<object>()))
+            .Returns(mockCacheEntry.Object);
+
+            var handler = new ProcessLoanCommandHandler(dbContext, mockMemoryCache.Object);
             var command = new ProcessLoanCommand { LoanId = loan.Id, Approve = false };
 
             // Act
