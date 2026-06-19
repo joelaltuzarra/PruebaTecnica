@@ -22,6 +22,16 @@ namespace PruebaTecnica.Controllers
         [HttpPost]
         public async Task<IActionResult> RequestLoan([FromBody] RequestLoanCommand command)
         {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!long.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized(new { message = "Token inválido" });
+            }
+
+            // Always bind the loan request to the authenticated user.
+            command.UserId = userId;
+
             var loanId = await _mediator.Send(command);
             return Ok(new { LoanId = loanId, Message = "Loan requested successfully." });
         }
@@ -55,7 +65,11 @@ namespace PruebaTecnica.Controllers
             }
             else
             {
-                var userId = long.Parse(userIdClaim);
+                if (!long.TryParse(userIdClaim, out var userId))
+                {
+                    return Unauthorized(new { message = "Token inválido" });
+                }
+
                 var loans = await _mediator.Send(new GetUserLoansQuery { UserId = userId });
                 return Ok(loans);
             }

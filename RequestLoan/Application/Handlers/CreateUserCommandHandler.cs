@@ -15,7 +15,8 @@ namespace PruebaTecnica.Application.Handlers
 
         public async Task<long> Handle(Commands.CreateUserCommand request, CancellationToken cancellationToken)
         {
-            var user = UserFactory.CreateUser(request.Name, request.Password, request.Role);
+            var hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password);
+            var user = UserFactory.CreateUser(request.Name, hashedPassword, request.Role);
 
             _context.Users.Add(user);
             await _context.SaveChangesAsync(cancellationToken);

@@ -16,9 +16,16 @@ namespace PruebaTecnica.Application.Handlers
 
         public async Task<User?> Handle(Queries.ValidateUserCredentialsQuery request, CancellationToken cancellationToken)
         {
-            return await _context.Users
+            var user = await _context.Users
                 .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Name == request.Username && u.Password == request.Password, cancellationToken);
+                .FirstOrDefaultAsync(u => u.Name == request.Username, cancellationToken);
+
+            if (user != null && BCrypt.Net.BCrypt.Verify(request.Password, user.Password))
+            {
+                return user;
+            }
+
+            return null;
         }
     }
 }

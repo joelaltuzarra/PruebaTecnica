@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Caching.Memory;
 using PruebaTecnica.Infrastructure;
 
 namespace PruebaTecnica.Application.Handlers
@@ -6,10 +7,12 @@ namespace PruebaTecnica.Application.Handlers
     public class ProcessLoanCommandHandler : IRequestHandler<Commands.ProcessLoanCommand, bool>
     {
         private readonly LoanBankDB _context;
+        private readonly IMemoryCache _cache;
 
-        public ProcessLoanCommandHandler(LoanBankDB context)
+        public ProcessLoanCommandHandler(LoanBankDB context, IMemoryCache cache)
         {
             _context = context;
+            _cache = cache;
         }
 
         public async Task<bool> Handle(Commands.ProcessLoanCommand request, CancellationToken cancellationToken)
@@ -33,6 +36,10 @@ namespace PruebaTecnica.Application.Handlers
                 }
 
                 await _context.SaveChangesAsync(cancellationToken);
+
+                _cache.Remove($"UserLoans_{loan.UserId}");
+                _cache.Remove("AllLoans_Admin");
+
                 await transaction.CommitAsync(cancellationToken);
                 return true;
             }

@@ -21,6 +21,7 @@ namespace PruebaTecnica.Application.Handlers
         {
             string cacheKey = "AllLoans_Admin";
 
+            // TODO se puede manejar los estados en una tabla de parametros
             if (!_cache.TryGetValue(cacheKey, out List<LoanDto>? cachedLoans))
             {
                 cachedLoans = await _context.LoanRequests
@@ -32,7 +33,13 @@ namespace PruebaTecnica.Application.Handlers
                               Id = loan.Id,
                               Amount = loan.Amount,
                               TermInMonths = loan.TermInMonths,
-                              State = loan.State,
+                              State = loan.State == 0
+                                  ? "Pendiente"
+                                  : loan.State == 1
+                                      ? "Aprobado"
+                                      : loan.State == 2
+                                          ? "Rechazado"
+                                          : "Desconocido",
                               UserName = user.Name
                           })
                     .ToListAsync(cancellationToken);
