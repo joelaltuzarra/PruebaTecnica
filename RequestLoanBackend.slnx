@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/RequestLoan/">
+    <Project Path="RequestLoan/RequestLoanBackend.csproj" />
+  </Folder>
+  <Project Path="RequestLoan.Tests/RequestLoan.Tests.csproj" />
+</Solution>
